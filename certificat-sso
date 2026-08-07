@@ -1,0 +1,31 @@
+############################################################
+# Rotation Kerberos Azure AD Seamless SSO
+# Domaine non_du_domaine
+############################################################
+
+Write-Host "Initialisation..." -ForegroundColor Cyan
+
+# Forcer TLS 1.2
+[System.Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+# Charger module Azure AD SSO
+Import-Module "C:\Program Files\Microsoft Azure Active Directory Connect\AzureADSSO.psd1"
+
+# Authentification Azure
+Write-Host "Connexion Azure AD (Global Admin)" -ForegroundColor Yellow
+New-AzureADSSOAuthenticationContext
+
+# Vérifier les domaines configurés
+Write-Host "Statut SSO :" -ForegroundColor Yellow
+Get-AzureADSSOStatus | ConvertFrom-Json
+
+# Credentials Domain Admin
+Write-Host "Entrer Domain Admin (non_du_domaine\admin)" -ForegroundColor Yellow
+$creds = Get-Credential
+
+# Mise à jour clé Kerberos
+Write-Host "Rotation de la clé Kerberos..." -ForegroundColor Cyan
+
+Update-AzureADSSOForest -OnPremCredentials $creds
+
+Write-Host "Rotation terminée." -ForegroundColor Green
